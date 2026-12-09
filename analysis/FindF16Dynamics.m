@@ -134,7 +134,7 @@ disp(T)
 
 % -------------- SECTION 3.4 ----------------
 
-%{
+
 p_delta_a = SS_lat('p', 'Aileron_cmd'); %Obtain system p/delta_a
 figure; step(p_delta_a);  grid on
 figure; bode(p_delta_a);  grid on
@@ -172,7 +172,7 @@ figure; pzmap(beta_delta_r); grid on
 iPsi = 2;                        % from your eigenvector table
 SS_lat.A(iPsi,:)                 % which states drive psi_dot
 
-%}
+
 
 
 

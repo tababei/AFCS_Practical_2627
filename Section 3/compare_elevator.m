@@ -30,7 +30,7 @@ xlabel('Time (s)')
 
 %Non-linear system
 
-out = sim('Controller_template','StopTime','20');
+out = sim('Controller_template_sec3','StopTime','20');
 
 % If sim_outputs is not in the base workspace, take it from out:
 if ~exist('sim_outputs','var'), sim_outputs = out.sim_outputs; end
