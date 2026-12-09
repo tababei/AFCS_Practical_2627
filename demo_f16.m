@@ -26,3 +26,4 @@ end
 if showReplay, f16_replay(t,x); end
 
 %test
+%test
