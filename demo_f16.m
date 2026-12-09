@@ -29,3 +29,5 @@ if showReplay, f16_replay(t,x); end
 
 
 fprintf('Trim accepted: %d\n', trim.accepted)
+
+
