@@ -11,7 +11,7 @@ addpath(root,modelFolder,fullfile(root,'simulink'),...
 cd(root);
 if rebuild
     clear nlplant
-    mex('-R2017b','-outdir',modelFolder,fullfile(modelFolder,'nlplant.c'));
+    mex('-R2017b','-outdir',modelFolder,fullfile(modelFolder,'nlplant.c')); % time to help a bro
 end
 if exist('nlplant','file') ~= 3
     error('F16:Build','No plant binary for this platform. Run mex -setup C, then setup_f16(true).');
