@@ -12,12 +12,12 @@
 % 
 % Edit: Ewoud Smeur (2021)
 %================================================
-clear; setup_f16;
+clear; close all; setup_f16;
 
 %% Trim aircraft to desired altitude and velocity
 
 % Edit these settings. Fidelity: 0 = low, 1 = high.
-velocity = 500;          % ft/s
+velocity = 600;          % ft/s
 altitude = 10000;        % ft
 fidelity = 0;
 
@@ -91,6 +91,9 @@ SS_lat.OutputName = SS.OutputName(lat_outputs);
 fidelity_names = {'Low fidelity','High fidelity'};
 fidelity_name = fidelity_names{fidelity+1};
 
+
+%--------------SECTION 3.2-----------------
+
 %% All Poles
 figure(1); 
 pzmap(SS);
@@ -113,3 +116,63 @@ pzmap(SS_lat);
 title_string = sprintf('%s: Altitude = %.2f ft Velocity = %.2f ft/s\nLateral Directional Poles', fidelity_name, altitude, velocity);
 title(title_string);
 sgrid;
+
+% SS_long.StateName
+% SS_long.InputName
+% SS_long.OutputName
+% SS_lat.StateName
+%SS_lat.InputName
+%SS_lat.OutputName
+
+[V,D] = eig(SS_lat.A);
+disp(diag(D).')                                   % poles, in order
+T = array2table(round(abs(V),2), ...
+    'RowNames',SS_lat.StateName, ...
+    'VariableNames',compose('mode%d',1:size(V,2)));
+disp(T)    
+
+
+% -------------- SECTION 3.4 ----------------
+
+%{
+p_delta_a = SS_lat('p', 'Aileron_cmd'); %Obtain system p/delta_a
+figure; step(p_delta_a);  grid on
+figure; bode(p_delta_a);  grid on
+figure; pzmap(p_delta_a); grid on
+
+%zero(p_delta_a)
+%pole(p_delta_a)
+
+phi_delta_a = SS_lat('phi', 'Aileron_cmd'); %Obtain system phi/delta_a
+figure; step(phi_delta_a);  grid on
+figure; bode(phi_delta_a);  grid on
+figure; pzmap(phi_delta_a); grid on
+
+%zero(phi_delta_a)
+%pole(phi_delta_a)
+
+r_delta_r = SS_lat('r', 'Rudder_cmd'); %Obtain system r/delta_r
+figure; step(r_delta_r);  grid on
+figure; bode(r_delta_r);  grid on
+figure; pzmap(r_delta_r); grid on
+
+%zero(r_delta_r)
+%pole(r_delta_r)
+
+beta_delta_r = SS_lat('beta', 'Rudder_cmd'); %Obtain system beta/delta_r
+figure; step(beta_delta_r);  grid on
+figure; bode(beta_delta_r);  grid on
+figure; pzmap(beta_delta_r); grid on
+
+%zero(beta_delta_r)
+%pole(beta_delta_r)
+
+%Relation between roll-angle and heading change
+%SS_lat.StateName                 % find the index of psi
+iPsi = 2;                        % from your eigenvector table
+SS_lat.A(iPsi,:)                 % which states drive psi_dot
+
+%}
+
+
+
