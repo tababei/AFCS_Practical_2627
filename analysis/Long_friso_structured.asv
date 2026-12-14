@@ -116,20 +116,31 @@ sys_2_inv;
 %now close the n_z loop around the new sys_2_inv so we will use blocks,
 %lines and a connect function to make it work together.
 
-%% 4.3 Close the n_z loop around the 2-input plant
-% Controller blocks 
-Kq_blk = tf(K_q);      Kq_blk.InputName = 'e_q';  Kq_blk.OutputName = 'de';
-I_blk  = K_i/s;        I_blk.InputName  = 'e_n';  I_blk.OutputName  = 'u_i';
-Kp_blk = tf(K_p);      Kp_blk.InputName = 'nz';   Kp_blk.OutputName = 'u_p';
+% Controller blocks same as from 4.1 but we need to add an input and output
+% into the system so this works best.
+Kq_block = tf(K_q);      Kq_block.InputName = 'e_q';  Kq_block.OutputName = 'de';
+I_block  = K_i/s;        I_block.InputName  = 'e_n';  I_block.OutputName  = 'u_i';
+Kp_block = tf(K_p);      Kp_block.InputName = 'nz';   Kp_block.OutputName = 'u_p';
 
 % Summing junctions
 sum_n = sumblk('e_n = n_ref - nz');
-sum_q = sumblk('q_r = u_i - u_p');    % zero-less PI: P only on the measured nz
+sum_q = sumblk('q_r = u_i - u_p');    %P only on the measured nz
 sum_e = sumblk('e_q = q_r - q');
 
 % Closed n_z loop, with thrust T as an extra outside input
-sys_2_cl = connect(sys_2_inv, Kq_blk, I_blk, Kp_blk, sum_n, sum_q, sum_e, ...
+sys_2_cl = connect(sys_2_inv, Kq_block, I_block, Kp_block, sum_n, sum_q, sum_e, ...
     {'n_ref','T'}, {'V','nz','de'});
 
 % Plant seen by the airspeed controller: thrust -> airspeed, n_z loop closed
 T_V = sys_2_cl('V','T');
+
+step(sys_2_cl('nz','n_ref'), 'b-', T_nz_zl, 'r--', 10) %check if new connect way is still the same as the T_nz_zl from 4.1
+%both lines should lay on top of eachother.
+
+
+%see how uncontrolled system works:
+step(T_V, 100)
+
+%gain for change in thrust command: , derived in log
+K_V = 52;
+
