@@ -1,0 +1,14 @@
+% code Alex - Longitudinal controller 
+% Altitude Controller
+% ----------sec 4.4----------
+
+%% 1. Altitude outer loop commanding nz
+
+%% 2. Effective transfer function from nz -> h
+
+%% 3. Controller selection and tuning
+
+%% 4. Closed loop system
+
+%% 5. L3 and L4 verification
+
