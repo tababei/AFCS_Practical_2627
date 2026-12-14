@@ -124,7 +124,7 @@ Kp_block = tf(K_p);      Kp_block.InputName = 'nz';   Kp_block.OutputName = 'u_p
 
 % Summing junctions
 sum_n = sumblk('e_n = n_ref - nz');
-sum_q = sumblk('q_r = u_i - u_p');    % zero-less PI: P only on the measured nz
+sum_q = sumblk('q_r = u_i - u_p');    %P only on the measured nz
 sum_e = sumblk('e_q = q_r - q');
 
 % Closed n_z loop, with thrust T as an extra outside input
@@ -133,3 +133,29 @@ sys_2_cl = connect(sys_2_inv, Kq_block, I_block, Kp_block, sum_n, sum_q, sum_e, 
 
 % Plant seen by the airspeed controller: thrust -> airspeed, n_z loop closed
 T_V = sys_2_cl('V','T');
+
+step(sys_2_cl('nz','n_ref'), 'b-', T_nz_zl, 'r--', 10) %check if new connect way is still the same as the T_nz_zl from 4.1
+%both lines should lay on top of eachother.
+
+
+%see how uncontrolled system works:
+step(T_V, 100)
+
+%gain for change in thrust command: , derived in log
+K_V = 52;
+
+%close loop
+T_V_closed  = feedback(K_V* T_V, 1);
+
+%some data on the closed loop response:::
+step(20*T_V_closed, 60)
+t = 0:0.01:60;
+y = step(20*T_V_closed, t);
+error_T_V = 20 - y;
+first_error_T_V = find(abs(error_T_V) < 12, 1);
+first_error_T_V_in = t(first_error_T_V)
+max_error_after30_T_V = max(abs(error_T_V(t >= 30)))
+final_error_T_V = error_T_V(end)
+%%
+%phase margin check
+margin(K_V*T_V)
