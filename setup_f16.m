@@ -22,6 +22,7 @@ if ~isempty(which('Simulink.fileGenControl')) && license('test','Simulink')
     cacheFolder = fullfile(tempdir,'F16Sim');
     Simulink.fileGenControl('set','CacheFolder',fullfile(cacheFolder,'cache'),...
         'CodeGenFolder',fullfile(cacheFolder,'codegen'),'createDir',true);
+
 end
 end
 
