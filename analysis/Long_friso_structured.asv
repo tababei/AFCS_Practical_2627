@@ -113,4 +113,23 @@ SS_long;
 
 sys_2_inv;
 
-%now close the n_z loop around the new sys_2_inv
+%now close the n_z loop around the new sys_2_inv so we will use blocks,
+%lines and a connect function to make it work together.
+
+%% 4.3 Close the n_z loop around the 2-input plant
+% Controller blocks 
+Kq_blk = tf(K_q);      Kq_blk.InputName = 'e_q';  Kq_blk.OutputName = 'de';
+I_blk  = K_i/s;        I_blk.InputName  = 'e_n';  I_blk.OutputName  = 'u_i';
+Kp_blk = tf(K_p);      Kp_blk.InputName = 'nz';   Kp_blk.OutputName = 'u_p';
+
+% Summing junctions
+sum_n = sumblk('e_n = n_ref - nz');
+sum_q = sumblk('q_r = u_i - u_p');    % zero-less PI: P only on the measured nz
+sum_e = sumblk('e_q = q_r - q');
+
+% Closed n_z loop, with thrust T as an extra outside input
+sys_2_cl = connect(sys_2_inv, Kq_blk, I_blk, Kp_blk, sum_n, sum_q, sum_e, ...
+    {'n_ref','T'}, {'V','nz','de'});
+
+% Plant seen by the airspeed controller: thrust -> airspeed, n_z loop closed
+T_V = sys_2_cl('V','T');
